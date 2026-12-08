@@ -33,7 +33,9 @@ build:
       - ^cargo-bundle-licenses --format=yaml --output=../THIRDPARTY.yml
       # copy shell completion files and man page
       - mkdir ($prefix)/share/bash-completion/completions ($prefix)/share/fish/vendor_completions.d ($prefix)/share/zsh/site-functions ($prefix)/share/man/man1
-      - let out_dir = glob ../target/*/release/build/rsop-*/out | first
+      - let out_files = glob ../target/**/{rsop.bash,rsop.fish,_rsop}
+      - if ($out_files | is-empty) { error make "rsop completion/man-page files not found under `../target`. Did the cargo build-dir layout change?" }
+      - let out_dir = $out_files | first | path dirname
       - cp ($out_dir)/rsop.bash ($prefix)/share/bash-completion/completions/rsop
       - cp ($out_dir)/rsop.fish ($prefix)/share/fish/vendor_completions.d/rsop.fish
       - cp ($out_dir)/_rsop     ($prefix)/share/zsh/site-functions/_rsop

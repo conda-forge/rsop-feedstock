@@ -29,8 +29,8 @@ build:
           }          
       # build main app and generate license data
       - cd rsop
-      - cargo auditable install --path=. --root=($prefix) --no-track --locked --bins --features=cliv
-      - cargo-bundle-licenses --format=yaml --output=../THIRDPARTY.yml
+      - ^cargo auditable install --path=. --root=($prefix) --no-track --locked --bins --features=cliv
+      - ^cargo-bundle-licenses --format=yaml --output=../THIRDPARTY.yml
       # copy shell completion files and man page
       - mkdir ($prefix)/share/bash-completion/completions ($prefix)/share/fish/vendor_completions.d ($prefix)/share/zsh/site-functions ($prefix)/share/man/man1
       - let out_dir = glob ../target/*/release/build/rsop-*/out | first

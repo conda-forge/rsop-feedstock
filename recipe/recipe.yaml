@@ -1,5 +1,5 @@
 context:
-  version: "0.12.0"
+  version: "0.13.0"
 
 package:
   name: rsop
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://codeberg.org/heiko/rsop/archive/rsop/v${{ version }}.tar.gz
-  sha256: 2632623d6b34e9521edaf46a7f9b6285db085fab01e9b54a8ed2827eb2272eae
+  sha256: b6f1081f82adb6896190fe4a03b91ee4864de2ecf554e3ce25629a6a21ba6535
 
 build:
   number: 0
@@ -29,11 +29,13 @@ build:
           }          
       # build main app and generate license data
       - cd rsop
-      - cargo auditable install --path=. --root=($prefix) --no-track --locked --bins --features=cliv
-      - cargo-bundle-licenses --format=yaml --output=../THIRDPARTY.yml
+      - ^cargo auditable install --path=. --root=($prefix) --no-track --locked --bins --features=cliv
+      - ^cargo-bundle-licenses --format=yaml --output=../THIRDPARTY.yml
       # copy shell completion files and man page
       - mkdir ($prefix)/share/bash-completion/completions ($prefix)/share/fish/vendor_completions.d ($prefix)/share/zsh/site-functions ($prefix)/share/man/man1
-      - let out_dir = glob ../target/*/release/build/rsop-*/out | first
+      - let out_files = glob ../target/**/{rsop.bash,rsop.fish,_rsop}
+      - if ($out_files | is-empty) { error make "rsop completion/man-page files not found under `../target`. Did the cargo build-dir layout change?" }
+      - let out_dir = $out_files | first | path dirname
       - cp ($out_dir)/rsop.bash ($prefix)/share/bash-completion/completions/rsop
       - cp ($out_dir)/rsop.fish ($prefix)/share/fish/vendor_completions.d/rsop.fish
       - cp ($out_dir)/_rsop     ($prefix)/share/zsh/site-functions/_rsop

@@ -1,5 +1,5 @@
 context:
-  version: "0.14.1"
+  version: "0.15.0"
 
 package:
   name: rsop
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://codeberg.org/heiko/rsop/archive/rsop/v${{ version }}.tar.gz
-  sha256: 00b2be0ecfba49e8d102912d829eb53d1d36e624d36621537e7cb696264efd85
+  sha256: 53f3380fc38ee66e56d1dec6809a2abf8c6cf049a5872f2938a34cbdd239f47f
 
 build:
   number: 0

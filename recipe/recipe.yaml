@@ -26,10 +26,10 @@ build:
           $env.CARGO_HOME? | default ($env.HOME | path join .cargo) | path join '**/aarch64_apple.S' | glob $in | each {|file|
             cp $file $'($file).bak'
             open $file | str replace --all '#:lo12:' '' | save --force $file
-          }          
+          }
       # build main app and generate license data
       - cd rsop
-      - ^cargo auditable install --path=. --root=($prefix) --no-track --locked --bins --features=cliv
+      - ^cargo auditable install --path=. --root=($prefix) --no-track --locked --bins
       - ^cargo-bundle-licenses --format=yaml --output=../THIRDPARTY.yml
       # copy shell completion files and man page
       - mkdir ($prefix)/share/bash-completion/completions ($prefix)/share/fish/vendor_completions.d ($prefix)/share/zsh/site-functions ($prefix)/share/man/man1

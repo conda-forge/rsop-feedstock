@@ -1,5 +1,5 @@
 context:
-  version: "0.14.1"
+  version: "0.15.0"
 
 package:
   name: rsop
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://codeberg.org/heiko/rsop/archive/rsop/v${{ version }}.tar.gz
-  sha256: 00b2be0ecfba49e8d102912d829eb53d1d36e624d36621537e7cb696264efd85
+  sha256: 53f3380fc38ee66e56d1dec6809a2abf8c6cf049a5872f2938a34cbdd239f47f
 
 build:
   number: 0
@@ -18,28 +18,24 @@ build:
     interpreter: nu
     content:
       - let prefix = $env.LIBRARY_PREFIX? | default $env.PREFIX
-      # fix osx-arm64 compilation by prefetching and patching the `sha1-asm` crate (removing invalid relocation specifiers)
-      - if: target_platform == "osx-arm64"
-        then: |
-          ^cargo fetch --locked
-
-          $env.CARGO_HOME? | default ($env.HOME | path join .cargo) | path join '**/aarch64_apple.S' | glob $in | each {|file|
-            cp $file $'($file).bak'
-            open $file | str replace --all '#:lo12:' '' | save --force $file
-          }          
       # build main app and generate license data
       - cd rsop
-      - ^cargo auditable install --path=. --root=($prefix) --no-track --locked --bins --features=cliv
+      - ^cargo auditable install --path=. --root=($prefix) --no-track --locked --bins
       - ^cargo-bundle-licenses --format=yaml --output=../THIRDPARTY.yml
-      # copy shell completion files and man page
+      # generate and install shell completions and man pages
+      - let gen_dir = (mktemp -d)
+      - 'let gen_env = { COMPLETION_OUTPUT_DIR: $gen_dir, MANPAGE_OUTPUT_DIR: $gen_dir }'
+      - with-env $gen_env { ^cargo run --release --locked --features=allgen --bin=rsop }
+      - with-env $gen_env { ^cargo run --release --locked --features=allgen --bin=rsopv }
       - mkdir ($prefix)/share/bash-completion/completions ($prefix)/share/fish/vendor_completions.d ($prefix)/share/zsh/site-functions ($prefix)/share/man/man1
-      - let out_files = glob ../target/**/{rsop.bash,rsop.fish,_rsop}
-      - if ($out_files | is-empty) { error make "rsop completion/man-page files not found under `../target`. Did the cargo build-dir layout change?" }
-      - let out_dir = $out_files | first | path dirname
-      - cp ($out_dir)/rsop.bash ($prefix)/share/bash-completion/completions/rsop
-      - cp ($out_dir)/rsop.fish ($prefix)/share/fish/vendor_completions.d/rsop.fish
-      - cp ($out_dir)/_rsop     ($prefix)/share/zsh/site-functions/_rsop
-      - cp ($out_dir)/*.1       ($prefix)/share/man/man1/
+      - cp ($gen_dir)/rsop.bash  ($prefix)/share/bash-completion/completions/rsop
+      - cp ($gen_dir)/rsopv.bash ($prefix)/share/bash-completion/completions/rsopv
+      - cp ($gen_dir)/rsop.fish  ($prefix)/share/fish/vendor_completions.d/rsop.fish
+      - cp ($gen_dir)/rsopv.fish ($prefix)/share/fish/vendor_completions.d/rsopv.fish
+      - cp ($gen_dir)/_rsop      ($prefix)/share/zsh/site-functions/_rsop
+      - cp ($gen_dir)/_rsopv     ($prefix)/share/zsh/site-functions/_rsopv
+      - cp ($gen_dir)/rsop*.1    ($prefix)/share/man/man1
+      - cp ($gen_dir)/rsopv*.1   ($prefix)/share/man/man1
 
 requirements:
   build:
@@ -64,15 +60,23 @@ tests:
         - if: unix
           then:
             - share/bash-completion/completions/rsop
+            - share/bash-completion/completions/rsopv
             - share/fish/vendor_completions.d/rsop.fish
+            - share/fish/vendor_completions.d/rsopv.fish
             - share/zsh/site-functions/_rsop
+            - share/zsh/site-functions/_rsopv
             - share/man/man1/rsop*.1
+            - share/man/man1/rsopv*.1
         - if: win
           then:
             - Library/share/bash-completion/completions/rsop
+            - Library/share/bash-completion/completions/rsopv
             - Library/share/fish/vendor_completions.d/rsop.fish
+            - Library/share/fish/vendor_completions.d/rsopv.fish
             - Library/share/zsh/site-functions/_rsop
+            - Library/share/zsh/site-functions/_rsopv
             - Library/share/man/man1/rsop*.1
+            - Library/share/man/man1/rsopv*.1
       strict: true
 
 about:

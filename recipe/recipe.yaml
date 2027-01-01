@@ -18,15 +18,6 @@ build:
     interpreter: nu
     content:
       - let prefix = $env.LIBRARY_PREFIX? | default $env.PREFIX
-      # fix osx-arm64 compilation by prefetching and patching the `sha1-asm` crate (removing invalid relocation specifiers)
-      - if: target_platform == "osx-arm64"
-        then: |
-          ^cargo fetch --locked
-
-          $env.CARGO_HOME? | default ($env.HOME | path join .cargo) | path join '**/aarch64_apple.S' | glob $in | each {|file|
-            cp $file $'($file).bak'
-            open $file | str replace --all '#:lo12:' '' | save --force $file
-          }
       # build main app and generate license data
       - cd rsop
       - ^cargo auditable install --path=. --root=($prefix) --no-track --locked --bins
